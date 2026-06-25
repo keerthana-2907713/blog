@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlogHub - Blogging Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #51cf66;
+            --danger: #ff6b6b;
+            --warning: #ffa500;
+            --dark: #2d3748;
+            --light: #f7fafc;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header Navigation */
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a, nav button {
+            background: none;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--dark);
+            transition: all 0.3s;
+        }
+
+        nav a:hover, nav button:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-user {
+            background: var(--light);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .sidebar-widget {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-widget h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--light);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--primary);
+        }
+
+        .tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-container h1 {
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .auth-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Blog Feed */
+        .blog-feed {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .post-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .post-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .post-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .post-body {
+            padding: 1.5rem;
+        }
+
+        .post-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .post-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .post-tag {
+            background: var(--light);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .post-tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .post-footer {
+            padding: 1rem 1.5rem;
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Post Detail View */
+        .post-detail {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .post-detail-header {
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .post-detail-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .post-detail-meta {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .post-detail-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 2rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .post-detail-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            margin-top: 3rem;
+            border-top: 2px solid var(--border);
+            padding-top: 2rem;
+        }
+
+        .comments-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        .comment-form {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .comment {
+            background: white;
+            padding: 1rem;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 1rem;
+            border-radius: 5px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .comment-date {
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+
+        .comment-content {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .comment-action {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .comment-action:hover {
+            color: var(--secondary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-header h2 {
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: var(--dark);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+
+        .alert-info {
+            background: #cfe2ff;
+            color: #084298;
+            border: 1px solid #b6d4fe;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-desc {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: -1;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .post-detail-title {
+                font-size: 1.8rem;
+            }
+
+            .post-meta {
+                flex-direction: column;
+            }
+
+            .post-detail-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+
+            .comment-form textarea {
+                min-height: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            header {
+                padding: 0.75rem 0;
+                margin-bottom: 1rem;
+            }
+
+            .logo {
+                font-size: 1.3rem;
+            }
+
+            .post-title {
+                font-size: 1.2rem;
+            }
+
+            .post-detail-title {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .nav-links {
+                gap: 0.5rem;
+            }
+
+            nav a, nav button {
+                padding: 0.35rem 0.75rem;
+                font-size: 0.85rem;
+            }
+
+            .post-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .post-stats {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .comment-form {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Navigation -->
+        <header>
+            <div class="header-content">
+                <a href="#" class="logo" onclick="showFeed()">📝 BlogHub</a>
+                <div class="nav-links" id="navLinks">
+                    <button onclick="showLoginForm()">Login</button>
+                    <button onclick="showRegisterForm()">Register</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Login Section -->
+        <section id="loginSection" class="section active">
+            <div class="auth-container">
+                <h1>Login to BlogHub</h1>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Login</button>
+                </form>
+                <div class="auth-link">
+                    Don't have an account? <a onclick="showRegisterForm(event)">Register here</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Section -->
+        <section id="registerSection" class="section">
+            <div class="auth-container">
+                <h1>Create Account</h1>
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label for="registerName">Full Name</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirm">Confirm Password</label>
+                        <input type="password" id="registerConfirm" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Register</button>
+                </form>
+                <div class="auth-link">
+                    Already have an account? <a onclick="showLoginForm(event)">Login here</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog Feed Section -->
+        <section id="feedSection" class="section">
+            <div class="main-layout">
+                <!-- Main Content -->
+                <div>
+                    <!-- Alert Container -->
+                    <div id="alertContainer"></div>
+
+                    <!-- Create Post Button -->
+                    <div style="margin-bottom: 2rem; text-align: center;">
+                        <button class="btn" onclick="showCreatePostModal()" style="padding: 1rem 2rem; font-size: 1.1rem;">
+                            ✍️ Write a New Post
+                        </button>
+                    </div>
+
+                    <!-- Posts Feed -->
+                    <div class="blog-feed" id="blogFeed">
+                        <!-- Posts will be loaded here -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-title">No Posts Yet</div>
+                        <div class="empty-state-desc">Be the first to share your thoughts!</div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <!-- User Info Widget -->
+                    <div class="sidebar-widget" id="userWidget" style="display: none;">
+                        <h3>👤 Profile</h3>
+                        <div id="userProfile" style="font-size: 0.9rem; line-height: 1.6;"></div>
+                    </div>
+
+                    <!-- Categories Widget -->
+                    <div class="sidebar-widget">
+                        <h3>📚 Categories</h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            <span class="tag" onclick="filterByCategory('Technology')">Technology</span>
+                            <span class="tag" onclick="filterByCategory('Lifestyle')">Lifestyle</span>
+                            <span class="tag" onclick="filterByCategory('Travel')">Travel</span>
+                            <span class="tag" onclick="filterByCategory('Food')">Food</span>
+                            <span class="tag" onclick="filterByCategory('Other')">Other</span>
+                        </div>
+                        <button class="btn-secondary" style="width: 100%; margin-top: 1rem;" onclick="showAllPosts()">
+                            View All
+                        </button>
+                    </div>
+
+                    <!-- Tags Widget -->
+                    <div class="sidebar-widget">
+                        <h3>🏷️ Popular Tags</h3>
+                        <div id="popularTags" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                    </div>
+
+                    <!-- Stats Widget -->
+                    <div class="sidebar-widget">
+                        <h3>📊 Statistics</h3>
+                        <div style="display: grid; gap: 1rem; font-size: 0.9rem;">
+                            <div>
+                                <div style="color: var(--primary); font-weight: bold; font-size: 1.5rem;">
+                                    <span id="totalPosts">0</span>
+                                </div>
+                                <div style="color: #666;">Total Posts</div>
+                            </div>
+                            <div>
+                                <div style="color: var(--primary); font-weight: bold; font-size: 1.5rem;">
+                                    <span id="totalUsers">0</span>
+                                </div>
+                                <div style="color: #666;">Active Users</div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Post Detail Section -->
+        <section id="postDetailSection" class="section">
+            <div id="postDetailContainer"></div>
+        </section>
+    </div>
+
+    <!-- Create/Edit Post Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="postModalTitle">Create New Post</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form onsubmit="handleSavePost(event)">
+                <div class="form-group">
+                    <label for="postTitle">Post Title *</label>
+                    <input type="text" id="postTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="postCategory">Category</label>
+                    <select id="postCategory">
+                        <option value="">Select Category</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Lifestyle">Lifestyle</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Food">Food</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="postContent">Content *</label>
+                    <textarea id="postContent" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="postTags">Tags (comma separated)</label>
+                    <input type="text" id="postTags" placeholder="e.g. web, development, coding">
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%;">Publish Post</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Comment Modal -->
+    <div id="commentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Comment</h2>
+                <button class="close-btn" onclick="closeCommentModal()">&times;</button>
+            </div>
+            <form onsubmit="handleSaveComment(event)">
+                <div class="form-group">
+                    <label for="editCommentContent">Comment *</label>
+                    <textarea id="editCommentContent" required></textarea>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Save Comment</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Management
+        class BlogManager {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('users')) || [];
+                this.posts = JSON.parse(localStorage.getItem('posts')) || [];
+                this.comments = JSON.parse(localStorage.getItem('comments')) || [];
+                this.currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+            }
+
+            saveToLocalStorage() {
+                localStorage.setItem('users', JSON.stringify(this.users));
+                localStorage.setItem('posts', JSON.stringify(this.posts));
+                localStorage.setItem('comments', JSON.stringify(this.comments));
+                localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+            }
+
+            // User Management
+            registerUser(name, email, password) {
+                if (this.users.find(u => u.email === email)) {
+                    throw new Error('Email already exists');
+                }
+
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    createdAt: new Date().toISOString(),
+                    bio: '',
+                    avatar: '👤'
+                };
+
+                this.users.push(newUser);
+                this.saveToLocalStorage();
+                return newUser;
+            }
+
+            loginUser(email, password) {
+                const user = this.users.find(u => u.email === email && u.password === password);
+                if (!user) {
+                    throw new Error('Invalid email or password');
+                }
+
+                this.currentUser = user;
+                this.saveToLocalStorage();
+                return user;
+            }
+
+            logoutUser() {
+                this.currentUser = null;
+                this.saveToLocalStorage();
+            }
+
+            // Post Management
+            createPost(title, content, category, tags) {
+                if (!this.currentUser) throw new Error('Must be logged in');
+
+                const newPost = {
+                    id: Date.now(),
+                    userId: this.currentUser.id,
+                    title,
+                    content,
+                    category,
+                    tags: tags.split(',').map(t => t.trim()).filter(t => t),
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    likes: 0
+                };
+
+                this.posts.push(newPost);
+                this.saveToLocalStorage();
+                return newPost;
+            }
+
+            updatePost(postId, title, content, category, tags) {
+                const post = this.posts.find(p => p.id === postId);
+                if (!post) throw new Error('Post not found');
+                if (post.userId !== this.currentUser.id) throw new Error('Unauthorized');
+
+                post.title = title;
+                post.content = content;
+                post.category = category;
+                post.tags = tags.split(',').map(t => t.trim()).filter(t => t);
+                post.updatedAt = new Date().toISOString();
+
+                this.saveToLocalStorage();
+                return post;
+            }
+
+            deletePost(postId) {
+                const index = this.posts.findIndex(p => p.id === postId);
+                if (index === -1) throw new Error('Post not found');
+
+                const post = this.posts[index];
+                if (post.userId !== this.currentUser.id) throw new Error('Unauthorized');
+
+                this.posts.splice(index, 1);
+                // Delete associated comments
+                this.comments = this.comments.filter(c => c.postId !== postId);
+                this.saveToLocalStorage();
+            }
+
+            getPost(postId) {
+                return this.posts.find(p => p.id === postId);
+            }
+
+            getUserPosts(userId) {
+                return this.posts.filter(p => p.userId === userId);
+            }
+
+            // Comment Management
+            addComment(postId, content) {
+                if (!this.currentUser) throw new Error('Must be logged in');
+
+                const newComment = {
+                    id: Date.now(),
+                    postId,
+                    userId: this.currentUser.id,
+                    content,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                this.comments.push(newComment);
+                this.saveToLocalStorage();
+                return newComment;
+            }
+
+            updateComment(commentId, content) {
+                const comment = this.comments.find(c => c.id === commentId);
+                if (!comment) throw new Error('Comment not found');
+                if (comment.userId !== this.currentUser.id) throw new Error('Unauthorized');
+
+                comment.content = content;
+                comment.updatedAt = new Date().toISOString();
+
+                this.saveToLocalStorage();
+                return comment;
+            }
+
+            deleteComment(commentId) {
+                const index = this.comments.findIndex(c => c.id === commentId);
+                if (index === -1) throw new Error('Comment not found');
+
+                const comment = this.comments[index];
+                if (comment.userId !== this.currentUser.id) throw new Error('Unauthorized');
+
+                this.comments.splice(index, 1);
+                this.saveToLocalStorage();
+            }
+
+            getPostComments(postId) {
+                return this.comments.filter(c => c.postId === postId);
+            }
+
+            getUserById(userId) {
+                return this.users.find(u => u.id === userId);
+            }
+
+            getPopularTags() {
+                const tagCount = {};
+                this.posts.forEach(post => {
+                    post.tags.forEach(tag => {
+                        tagCount[tag] = (tagCount[tag] || 0) + 1;
+                    });
+                });
+
+                return Object.entries(tagCount)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 10)
+                    .map(t => t[0]);
+            }
+        }
+
+        const manager = new BlogManager();
+        let currentFilter = null;
+        let editingPostId = null;
+        let editingCommentId = null;
+
+        // UI Functions
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function showLoginForm(e) {
+            if (e) e.preventDefault();
+            showSection('loginSection');
+        }
+
+        function showRegisterForm(e) {
+            if (e) e.preventDefault();
+            showSection('registerSection');
+        }
+
+        function showFeed() {
+            if (manager.currentUser) {
+                showSection('feedSection');
+                loadPosts();
+            } else {
+                showLoginForm();
+            }
+        }
+
+        function updateNavigation() {
+            const navLinks = document.getElementById('navLinks');
+            const userWidget = document.getElementById('userWidget');
+
+            if (manager.currentUser) {
+                navLinks.innerHTML = `
+                    <span class="nav-user">👤 ${manager.currentUser.name}</span>
+                    <button onclick="showProfile()">Profile</button>
+                    <button onclick="showMyPosts()">My Posts</button>
+                    <button class="btn-secondary" onclick="logout()">Logout</button>
+                `;
+                userWidget.style.display = 'block';
+                updateUserWidget();
+            } else {
+                navLinks.innerHTML = `
+                    <button onclick="showLoginForm()">Login</button>
+                    <button onclick="showRegisterForm()">Register</button>
+                `;
+                userWidget.style.display = 'none';
+            }
+        }
+
+        // Authentication
+        function handleLogin(e) {
+            e.preventDefault();
+            try {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                manager.loginUser(email, password);
+                updateNavigation();
+                showFeed();
+                showAlert('Login successful!', 'success');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            try {
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirm = document.getElementById('registerConfirm').value;
+
+                if (password !== confirm) {
+                    throw new Error('Passwords do not match');
+                }
+
+                if (password.length < 6) {
+                    throw new Error('Password must be at least 6 characters');
+                }
+
+                manager.registerUser(name, email, password);
+                showAlert('Registration successful! Please login.', 'success');
+                showLoginForm();
+                document.getElementById('registerName').value = '';
+                document.getElementById('registerEmail').value = '';
+                document.getElementById('registerPassword').value = '';
+                document.getElementById('registerConfirm').value = '';
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function logout() {
+            manager.logoutUser();
+            updateNavigation();
+            showLoginForm();
+            showAlert('Logged out successfully!', 'success');
+        }
+
+        // Post Functions
+        function showCreatePostModal() {
+            if (!manager.currentUser) {
+                showAlert('Please login first', 'error');
+                showLoginForm();
+                return;
+            }
+
+            editingPostId = null;
+            document.getElementById('postModalTitle').textContent = 'Create New Post';
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postCategory').value = '';
+            document.getElementById('postContent').value = '';
+            document.getElementById('postTags').value = '';
+            document.getElementById('postModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('postModal').classList.remove('active');
+            editingPostId = null;
+        }
+
+        function closeCommentModal() {
+            document.getElementById('commentModal').classList.remove('active');
+            editingCommentId = null;
+        }
+
+        function handleSavePost(e) {
+            e.preventDefault();
+            try {
+                const title = document.getElementById('postTitle').value;
+                const content = document.getElementById('postContent').value;
+                const category = document.getElementById('postCategory').value;
+                const tags = document.getElementById('postTags').value;
+
+                if (editingPostId) {
+                    manager.updatePost(editingPostId, title, content, category, tags);
+                    showAlert('Post updated successfully!', 'success');
+                } else {
+                    manager.createPost(title, content, category, tags);
+                    showAlert('Post published successfully!', 'success');
+                }
+
+                closeModal();
+                if (currentFilter) {
+                    filterByCategory(currentFilter);
+                } else {
+                    loadPosts();
+                }
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function editPost(postId) {
+            const post = manager.getPost(postId);
+            if (!post || post.userId !== manager.currentUser.id) {
+                showAlert('Unauthorized', 'error');
+                return;
+            }
+
+            editingPostId = postId;
+            document.getElementById('postModalTitle').textContent = 'Edit Post';
+            document.getElementById('postTitle').value = post.title;
+            document.getElementById('postCategory').value = post.category;
+            document.getElementById('postContent').value = post.content;
+            document.getElementById('postTags').value = post.tags.join(', ');
+            document.getElementById('postModal').classList.add('active');
+        }
+
+        function deletePost(postId) {
+            if (confirm('Are you sure you want to delete this post?')) {
+                try {
+                    manager.deletePost(postId);
+                    showAlert('Post deleted successfully!', 'success');
+                    loadPosts();
+                } catch (error) {
+                    showAlert(error.message, 'error');
+                }
+            }
+        }
+
+        function loadPosts() {
+            const blogFeed = document.getElementById('blogFeed');
+            const emptyState = document.getElementById('emptyState');
+            const posts = manager.posts;
+
+            if (posts.length === 0) {
+                blogFeed.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            blogFeed.innerHTML = posts
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map(post => createPostCardHTML(post))
+                .join('');
+        }
+
+        function createPostCardHTML(post) {
+            const author = manager.getUserById(post.userId);
+            const commentCount = manager.getPostComments(post.id).length;
+            const isOwner = manager.currentUser && manager.currentUser.id === post.userId;
+
+            return `
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-title" onclick="viewPost(${post.id})" style="cursor: pointer;">${post.title}</div>
+                        <div class="post-meta">
+                            <span class="post-meta-item">✍️ ${author.name}</span>
+                            <span class="post-meta-item">📅 ${new Date(post.createdAt).toLocaleDateString()}</span>
+                            <span class="post-meta-item">📂 ${post.category || 'Other'}</span>
+                        </div>
+                    </div>
+                    <div class="post-body">
+                        <div class="post-content">${post.content.substring(0, 200)}...</div>
+                        <div class="post-tags">
+                            ${post.tags.map(tag => `<span class="post-tag" onclick="filterByTag('${tag}')">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="post-footer">
+                        <div class="post-stats">
+                            <span>💬 ${commentCount} Comments</span>
+                            <span>❤️ ${post.likes} Likes</span>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-small" onclick="viewPost(${post.id})">Read More</button>
+                            ${isOwner ? `
+                                <button class="btn btn-small" onclick="editPost(${post.id})">Edit</button>
+                                <button class="btn btn-small btn-danger" onclick="deletePost(${post.id})">Delete</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function viewPost(postId) {
+            const post = manager.getPost(postId);
+            if (!post) return;
+
+            const author = manager.getUserById(post.userId);
+            const comments = manager.getPostComments(postId);
+            const isOwner = manager.currentUser && manager.currentUser.id === post.userId;
+
+            let commentsHTML = '';
+            comments.forEach(comment => {
+                const commentAuthor = manager.getUserById(comment.userId);
+                const isCommentOwner = manager.currentUser && manager.currentUser.id === comment.userId;
+                commentsHTML += `
+                    <div class="comment">
+                        <div class="comment-author">${commentAuthor.name}</div>
+                        <div class="comment-date">${new Date(comment.createdAt).toLocaleDateString()} at ${new Date(comment.createdAt).toLocaleTimeString()}</div>
+                        <div class="comment-content">${comment.content}</div>
+                        <div class="comment-actions">
+                            ${isCommentOwner ? `
+                                <button class="comment-action" onclick="editComment(${comment.id})">Edit</button>
+                                <button class="comment-action" onclick="deleteComment(${comment.id})">Delete</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            const postDetailHTML = `
+                <div class="post-detail">
+                    <div class="post-detail-header">
+                        <h1 class="post-detail-title">${post.title}</h1>
+                        <div class="post-detail-meta">
+                            <span>✍️ By ${author.name}</span>
+                            <span>📅 ${new Date(post.createdAt).toLocaleDateString()}</span>
+                            <span>📂 ${post.category || 'Other'}</span>
+                            <span>💬 ${comments.length} Comments</span>
+                        </div>
+                    </div>
+
+                    <div class="post-detail-content">${post.content}</div>
+
+                    <div class="post-tags">
+                        ${post.tags.map(tag => `<span class="post-tag">${tag}</span>`).join('')}
+                    </div>
+
+                    <div class="post-detail-actions">
+                        ${isOwner ? `
+                            <button class="btn" onclick="editPost(${post.id})">Edit Post</button>
+                            <button class="btn btn-danger" onclick="deletePost(${post.id})">Delete Post</button>
+                        ` : ''}
+                        <button class="btn btn-secondary" onclick="showFeed()">Back to Feed</button>
+                    </div>
+
+                    <div class="comments-section">
+                        <h2 class="comments-title">Comments</h2>
+
+                        ${manager.currentUser ? `
+                            <div class="comment-form">
+                                <form onsubmit="handleAddComment(event, ${post.id})">
+                                    <textarea id="commentContent" placeholder="Share your thoughts..." required></textarea>
+                                    <button type="submit" class="btn" style="margin-top: 1rem; width: 100%;">Post Comment</button>
+                                </form>
+                            </div>
+                        ` : `
+                            <div style="padding: 1rem; background: var(--light); border-radius: 5px; text-align: center;">
+                                <p><a onclick="showLoginForm()" style="color: var(--primary); cursor: pointer; font-weight: 600;">Login</a> to comment on this post</p>
+                            </div>
+                        `}
+
+                        <div id="commentsContainer">
+                            ${comments.length === 0 ? `
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">💭</div>
+                                    <div class="empty-state-title">No comments yet</div>
+                                    <div class="empty-state-desc">Be the first to share your thoughts!</div>
+                                </div>
+                            ` : commentsHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('postDetailContainer').innerHTML = postDetailHTML;
+            showSection('postDetailSection');
+        }
+
+        function handleAddComment(e, postId) {
+            e.preventDefault();
+            try {
+                if (!manager.currentUser) {
+                    showAlert('Please login first', 'error');
+                    return;
+                }
+
+                const content = document.getElementById('commentContent').value;
+                manager.addComment(postId, content);
+                document.getElementById('commentContent').value = '';
+                showAlert('Comment posted!', 'success');
+                viewPost(postId);
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function editComment(commentId) {
+            const comment = manager.comments.find(c => c.id === commentId);
+            if (!comment) return;
+
+            editingCommentId = commentId;
+            document.getElementById('editCommentContent').value = comment.content;
+            document.getElementById('commentModal').classList.add('active');
+        }
+
+        function handleSaveComment(e) {
+            e.preventDefault();
+            try {
+                const content = document.getElementById('editCommentContent').value;
+                const comment = manager.comments.find(c => c.id === editingCommentId);
+                manager.updateComment(editingCommentId, content);
+                showAlert('Comment updated!', 'success');
+                closeCommentModal();
+                viewPost(comment.postId);
+            } catch (error) {
+                showAlert(error.message, 'error');
+            }
+        }
+
+        function deleteComment(commentId) {
+            if (confirm('Delete this comment?')) {
+                try {
+                    const comment = manager.comments.find(c => c.id === commentId);
+                    manager.deleteComment(commentId);
+                    showAlert('Comment deleted!', 'success');
+                    viewPost(comment.postId);
+                } catch (error) {
+                    showAlert(error.message, 'error');
+                }
+            }
+        }
+
+        // Filter and Search
+        function filterByCategory(category) {
+            currentFilter = category;
+            const blogFeed = document.getElementById('blogFeed');
+            const posts = manager.posts.filter(p => p.category === category);
+
+            if (posts.length === 0) {
+                blogFeed.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-title">No posts in this category</div>
+                    </div>
+                `;
+                return;
+            }
+
+            blogFeed.innerHTML = posts
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map(post => createPostCardHTML(post))
+                .join('');
+
+            showFeed();
+        }
+
+        function filterByTag(tag) {
+            currentFilter = tag;
+            const blogFeed = document.getElementById('blogFeed');
+            const posts = manager.posts.filter(p => p.tags.includes(tag));
+
+            if (posts.length === 0) {
+                blogFeed.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏷️</div>
+                        <div class="empty-state-title">No posts with this tag</div>
+                    </div>
+                `;
+                return;
+            }
+
+            blogFeed.innerHTML = posts
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map(post => createPostCardHTML(post))
+                .join('');
+
+            showFeed();
+        }
+
+        function showAllPosts() {
+            currentFilter = null;
+            loadPosts();
+            showFeed();
+        }
+
+        function showMyPosts() {
+            if (!manager.currentUser) {
+                showAlert('Please login first', 'error');
+                return;
+            }
+
+            const blogFeed = document.getElementById('blogFeed');
+            const myPosts = manager.getUserPosts(manager.currentUser.id);
+
+            if (myPosts.length === 0) {
+                blogFeed.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✍️</div>
+                        <div class="empty-state-title">You haven't published any posts yet</div>
+                        <button class="btn" onclick="showCreatePostModal()" style="margin-top: 1rem;">Write Your First Post</button>
+                    </div>
+                `;
+                showFeed();
+                return;
+            }
+
+            blogFeed.innerHTML = myPosts
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .map(post => createPostCardHTML(post))
+                .join('');
+
+            showFeed();
+        }
+
+        function showProfile() {
+            if (!manager.currentUser) {
+                showAlert('Please login first', 'error');
+                return;
+            }
+
+            const userPosts = manager.getUserPosts(manager.currentUser.id);
+            const profileHTML = `
+                <div style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); margin-bottom: 2rem;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+                        <h1 style="color: var(--dark); margin-bottom: 0.5rem;">${manager.currentUser.name}</h1>
+                        <p style="color: #666; margin-bottom: 1rem;">${manager.currentUser.email}</p>
+                        <p style="color: #999; font-size: 0.9rem;">Member since ${new Date(manager.currentUser.createdAt).toLocaleDateString()}</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center; margin-bottom: 2rem;">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">${userPosts.length}</div>
+                            <div style="color: #666;">Posts</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">
+                                ${manager.comments.filter(c => c.userId === manager.currentUser.id).length}
+                            </div>
+                            <div style="color: #666;">Comments</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">
+                                ${userPosts.reduce((sum, p) => sum + p.likes, 0)}
+                            </div>
+                            <div style="color: #666;">Likes</div>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="showMyPosts()" style="width: 100%; margin-bottom: 1rem;">View My Posts</button>
+                    <button class="btn btn-secondary" onclick="showFeed()" style="width: 100%;">Back to Feed</button>
+                </div>
+            `;
+
+            document.getElementById('postDetailContainer').innerHTML = profileHTML;
+            showSection('postDetailSection');
+        }
+
+        // Update Sidebar
+        function updateUserWidget() {
+            const userProfile = document.getElementById('userProfile');
+            const userPosts = manager.getUserPosts(manager.currentUser.id);
+            const userComments = manager.comments.filter(c => c.userId === manager.currentUser.id);
+
+            userProfile.innerHTML = `
+                <div style="margin-bottom: 0.5rem;">
+                    <strong>${manager.currentUser.name}</strong>
+                </div>
+                <div style="color: #666; margin-bottom: 1rem; font-size: 0.85rem;">${manager.currentUser.email}</div>
+                <div style="display: grid; gap: 0.5rem; font-size: 0.85rem;">
+                    <div>📝 ${userPosts.length} Posts</div>
+                    <div>💬 ${userComments.length} Comments</div>
+                </div>
+                <button class="btn-secondary" style="width: 100%; margin-top: 1rem;" onclick="showProfile()">View Profile</button>
+            `;
+        }
+
+        function updateStats() {
+            document.getElementById('totalPosts').textContent = manager.posts.length;
+            document.getElementById('totalUsers').textContent = manager.users.length;
+
+            const tags = manager.getPopularTags();
+            document.getElementById('popularTags').innerHTML = tags
+                .map(tag => `<span class="tag" onclick="filterByTag('${tag}')">${tag}</span>`)
+                .join('');
+        }
+
+        // Alerts
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+
+        // Initialize
+        function init() {
+            updateNavigation();
+            updateStats();
+
+            // Auto-hide alerts
+            setInterval(updateStats, 5000);
+
+            // Close modals on outside click
+            document.getElementById('postModal').addEventListener('click', (e) => {
+                if (e.target.id === 'postModal') closeModal();
+            });
+
+            document.getElementById('commentModal').addEventListener('click', (e) => {
+                if (e.target.id === 'commentModal') closeCommentModal();
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeCommentModal();
+                }
+                if (e.ctrlKey && e.key === 'n' && manager.currentUser) {
+                    e.preventDefault();
+                    showCreatePostModal();
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Sync across tabs
+        window.addEventListener('storage', () => {
+            manager.users = JSON.parse(localStorage.getItem('users')) || [];
+            manager.posts = JSON.parse(localStorage.getItem('posts')) || [];
+            manager.comments = JSON.parse(localStorage.getItem('comments')) || [];
+            manager.currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+            updateNavigation();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
